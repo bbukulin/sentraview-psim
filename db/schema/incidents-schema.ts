@@ -2,7 +2,7 @@ import { pgTable, serial, timestamp, varchar, text, boolean, integer, uuid } fro
 import { users } from './users-schema';
 
 // Define incident types as a const to ensure type safety
-export const incidentTypes = ['fire', 'smoke', 'temperature', 'gas'] as const;
+export const incidentTypes = ['fire', 'temperature', 'gas', 'humidity', 'pressure'] as const;
 export type IncidentType = typeof incidentTypes[number];
 
 // Define severity levels as a const

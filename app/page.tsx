@@ -67,7 +67,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
-            FireSense is a modern PSIM platform built for warehouse safety and surveillance. It integrates all your cameras, alarms, and sensors into one secure dashboard. 
+            SentraView is a modern PSIM platform built for warehouse safety and surveillance. It integrates all your cameras, alarms, and sensors into one secure dashboard. 
           </motion.p>
           <motion.div 
             className="mt-8 flex items-center gap-x-6"

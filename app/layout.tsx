@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FireSense PSIM",
+  title: "SentraView PSIM",
   description: "Physical Security Information Management System",
 };
 

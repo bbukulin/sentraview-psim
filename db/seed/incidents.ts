@@ -32,9 +32,9 @@ export async function seedIncidents() {
       resolved: false,
     },
     {
-      type: 'smoke' as const,
-      description: 'Smoke detected in Warehouse Section B',
-      severity: severityLevels.HIGH,
+      type: 'humidity' as const,
+      description: 'High humidity detected in Warehouse Section B (95% RH)',
+      severity: severityLevels.MEDIUM,
       timestamp: new Date(Date.now() - 1000 * 60 * 15), // 15 minutes ago
       acknowledged: true,
       acknowledgedBy: operators[0].id,
@@ -55,15 +55,26 @@ export async function seedIncidents() {
       resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 10), // 10 hours ago
     },
     {
-      type: 'fire' as const,
-      description: 'Fire alarm triggered in Kitchen Area',
-      severity: severityLevels.HIGH,
+      type: 'pressure' as const,
+      description: 'Low pressure detected in HVAC System (0.8 bar)',
+      severity: severityLevels.LOW,
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 8), // 8 hours ago
       acknowledged: true,
       acknowledgedBy: admins[0].id,
       acknowledgedAt: new Date(Date.now() - 1000 * 60 * 60 * 7), // 7 hours ago
       resolved: true,
       resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 6), // 6 hours ago
+    },
+    {
+      type: 'fire' as const,
+      description: 'Fire alarm triggered in Kitchen Area',
+      severity: severityLevels.HIGH,
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6), // 6 hours ago
+      acknowledged: true,
+      acknowledgedBy: admins[0].id,
+      acknowledgedAt: new Date(Date.now() - 1000 * 60 * 60 * 5), // 5 hours ago
+      resolved: true,
+      resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 4), // 4 hours ago
     },
 
     // Past incidents (last week)
@@ -79,8 +90,8 @@ export async function seedIncidents() {
       resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2 + 1000 * 60 * 60), // 2 days ago + 1 hour
     },
     {
-      type: 'smoke' as const,
-      description: 'Smoke detected in Storage Room C',
+      type: 'humidity' as const,
+      description: 'Low humidity detected in Storage Room C (15% RH)',
       severity: severityLevels.LOW,
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3), // 3 days ago
       acknowledged: true,
@@ -101,15 +112,26 @@ export async function seedIncidents() {
       resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4 + 1000 * 60 * 20), // 4 days ago + 20 min
     },
     {
-      type: 'fire' as const,
-      description: 'Fire alarm triggered in Workshop Area',
-      severity: severityLevels.HIGH,
+      type: 'pressure' as const,
+      description: 'High pressure detected in Compressed Air System (12 bar)',
+      severity: severityLevels.MEDIUM,
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5), // 5 days ago
       acknowledged: true,
       acknowledgedBy: operators[0].id,
       acknowledgedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5 + 1000 * 60 * 2), // 5 days ago + 2 min
       resolved: true,
       resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5 + 1000 * 60 * 15), // 5 days ago + 15 min
+    },
+    {
+      type: 'fire' as const,
+      description: 'Fire alarm triggered in Workshop Area',
+      severity: severityLevels.HIGH,
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6), // 6 days ago
+      acknowledged: true,
+      acknowledgedBy: operators[0].id,
+      acknowledgedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6 + 1000 * 60 * 2), // 6 days ago + 2 min
+      resolved: true,
+      resolvedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6 + 1000 * 60 * 15), // 6 days ago + 15 min
     },
   ];
 
