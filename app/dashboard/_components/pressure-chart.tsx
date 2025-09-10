@@ -107,6 +107,15 @@ export default function PressureChart() {
               <Tooltip 
                 formatter={(value: number) => [`${Math.round(value)} hPa`, "Pressure"]}
                 labelFormatter={(time) => `Time: ${time}`}
+                contentStyle={{
+                  backgroundColor: 'white',
+                  border: '1px solid #ccc',
+                  borderRadius: '6px',
+                  color: '#000000'
+                }}
+                labelStyle={{
+                  color: '#000000'
+                }}
               />
               <Bar 
                 dataKey="value" 

@@ -102,6 +102,15 @@ export default function TemperatureChart() {
               <Tooltip 
                 formatter={(value: number) => [`${value.toFixed(1)}°C`, 'Temperature']}
                 labelFormatter={(time) => `Time: ${time}`}
+                contentStyle={{
+                  backgroundColor: 'white',
+                  border: '1px solid #ccc',
+                  borderRadius: '6px',
+                  color: '#000000'
+                }}
+                labelStyle={{
+                  color: '#000000'
+                }}
               />
               <Area
                 type="monotone"

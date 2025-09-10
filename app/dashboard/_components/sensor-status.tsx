@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { getLatestSensorReadingsAction } from "../_actions/sensor-actions"
+import { getLatestSensorReadingsAction, getSystemStatsAction } from "../_actions/sensor-actions"
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -31,28 +31,45 @@ type SensorWithLatestReading = {
   active?: boolean // for blinking dot
 }
 
+type SystemStats = {
+  activeCameras: number
+  activeOperators: number
+}
+
 export default function SensorStatus() {
   const [sensors, setSensors] = useState<SensorWithLatestReading[]>([])
+  const [systemStats, setSystemStats] = useState<SystemStats>({ activeCameras: 0, activeOperators: 0 })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const fetchSensors = async () => {
+    const fetchData = async () => {
       try {
-        const result = await getLatestSensorReadingsAction()
-        if (result.isSuccess) {
-          setSensors(result.data)
+        // Fetch both sensor data and system stats in parallel
+        const [sensorResult, statsResult] = await Promise.all([
+          getLatestSensorReadingsAction(),
+          getSystemStatsAction()
+        ])
+
+        if (sensorResult.isSuccess) {
+          setSensors(sensorResult.data)
         } else {
-          setError(result.message)
+          setError(sensorResult.message)
+        }
+
+        if (statsResult.isSuccess) {
+          setSystemStats(statsResult.data)
+        } else {
+          setError(statsResult.message)
         }
       } finally {
         setLoading(false)
       }
     }
 
-    fetchSensors()
+    fetchData()
     // Refresh every 30 seconds
-    const interval = setInterval(fetchSensors, 30000)
+    const interval = setInterval(fetchData, 30000)
     return () => clearInterval(interval)
   }, [])
 
@@ -275,7 +292,7 @@ export default function SensorStatus() {
                     </svg>
                     <span className="text-base font-semibold">Cameras</span>
                   </div>
-                  <div className="text-xl font-semibold mb-1">12</div>
+                  <div className="text-xl font-semibold mb-1">{systemStats.activeCameras}</div>
                   <div className="text-sm text-muted-foreground">Active Cameras</div>
                 </div>
 
@@ -291,7 +308,7 @@ export default function SensorStatus() {
                     </svg>
                     <span className="text-base font-semibold">Operators</span>
                   </div>
-                  <div className="text-xl font-semibold mb-1">3</div>
+                  <div className="text-xl font-semibold mb-1">{systemStats.activeOperators}</div>
                   <div className="text-sm text-muted-foreground">Active Operators</div>
                 </div>
               </div>

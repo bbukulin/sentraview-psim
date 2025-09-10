@@ -2,7 +2,9 @@
 
 import { db } from "../../../db"
 import { sensors, sensorReadings } from "@/db/schema/sensors-schema"
-import { eq, desc } from "drizzle-orm"
+import { cameras } from "@/db/schema/cameras-schema"
+import { users } from "@/db/schema/users-schema"
+import { eq, desc, count } from "drizzle-orm"
 import { ActionState } from "../../../types"
 
 type SensorWithLatestReading = {
@@ -293,6 +295,41 @@ export async function getPressureReadingsAction() {
     return {
       isSuccess: false,
       message: 'Failed to fetch pressure readings',
+    }
+  }
+}
+
+type SystemStats = {
+  activeCameras: number
+  activeOperators: number
+}
+
+export async function getSystemStatsAction(): Promise<ActionState<SystemStats>> {
+  try {
+    // Get count of active cameras
+    const [cameraCount] = await db
+      .select({ count: count() })
+      .from(cameras)
+      .where(eq(cameras.active, true))
+
+    // Get count of active operators (users with role 'operator')
+    const [operatorCount] = await db
+      .select({ count: count() })
+      .from(users)
+      .where(eq(users.role, 'operator'))
+
+    return {
+      isSuccess: true,
+      message: "Successfully fetched system stats",
+      data: {
+        activeCameras: cameraCount.count,
+        activeOperators: operatorCount.count
+      }
+    }
+  } catch {
+    return {
+      isSuccess: false,
+      message: "Failed to fetch system stats"
     }
   }
 } 
