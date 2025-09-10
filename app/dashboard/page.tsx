@@ -2,7 +2,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import TemperatureChart from "./_components/temperature-chart"
-import SmokeChart from "./_components/smoke-chart"
+import HumidityChart from "./_components/humidity-chart"
+import PressureChart from "./_components/pressure-chart"
 import GasChart from "./_components/gas-chart"
 import IncidentLogsTable from "./_components/incident-logs-table"
 import SensorStatus from "./_components/sensor-status"
@@ -18,15 +19,22 @@ export default async function DashboardPage() {
 
         {/* Sensor Data Visualizations */}
         <div className="mt-1 flex flex-col gap-4">
-          <Card>
-            <CardContent>
-              <TemperatureChart />
-            </CardContent>
-          </Card>
           <div className="flex flex-col md:flex-row gap-4">
             <Card className="flex-1">
               <CardContent>
-                <SmokeChart />
+                <TemperatureChart />
+              </CardContent>
+            </Card>
+            <Card className="flex-1">
+              <CardContent>
+                <HumidityChart />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="flex flex-col md:flex-row gap-4">
+            <Card className="flex-1">
+              <CardContent>
+                <PressureChart />
               </CardContent>
             </Card>
             <Card className="flex-1">

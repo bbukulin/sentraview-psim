@@ -1,5 +1,5 @@
 import { db } from "../index"
-import { sensorReadings, sensors } from "../../db/schema/sensors-schema"
+import { sensorReadings, sensors, SensorValues } from "../../db/schema/sensors-schema"
 import { eq } from "drizzle-orm"
 
 export async function seedSensorReadings() {
@@ -23,33 +23,18 @@ export async function seedSensorReadings() {
         const timestamp = new Date()
         timestamp.setHours(timestamp.getHours() - i) // Go back i hours
 
-        let value: number
-        let smokeDetected: boolean | null = null
-
-        // Generate appropriate values based on sensor type
-        switch (sensor.type) {
-          case "temperature":
-            // Temperature between 15-35°C with some randomness
-            value = 25 + (Math.random() * 10 - 5)
-            break
-          case "smoke":
-            // Smoke level between 0-100 with occasional spikes
-            value = Math.random() * 100
-            smokeDetected = value > 50 // Smoke detected if value > 50
-            break
-          case "gas":
-            // Gas level between 0-500 ppm with some randomness
-            value = 200 + (Math.random() * 300)
-            break
-          default:
-            value = Math.random() * 100
+        // Generate sensor values JSON object
+        const sensorValues: SensorValues = {
+          gas: 200 + (Math.random() * 300), // Gas level between 200-500 ppm
+          temperature: 25 + (Math.random() * 10 - 5), // Temperature between 20-30°C
+          humidity: 30 + (Math.random() * 40), // Humidity between 30-70%
+          pressure: 1000 + (Math.random() * 20 - 10) // Pressure between 990-1010 hPa
         }
 
         readings.push({
           sensor_id: sensor.id,
           timestamp,
-          value: value.toString(),
-          smoke_detected: smokeDetected,
+          value: JSON.stringify(sensorValues),
           metadata: JSON.stringify({
             battery_level: Math.floor(Math.random() * 100),
             signal_strength: Math.floor(Math.random() * 5) + 1

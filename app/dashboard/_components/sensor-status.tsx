@@ -27,7 +27,6 @@ type SensorWithLatestReading = {
   type: string
   location: string | null
   value: string
-  smoke_detected: boolean | null
   timestamp: Date
   active?: boolean // for blinking dot
 }
@@ -63,7 +62,7 @@ export default function SensorStatus() {
 
   // Group sensors by type
   const temperatureSensors = sensors.filter((s) => s.type === "temperature")
-  const smokeSensors = sensors.filter((s) => s.type === "smoke")
+  const humiditySensors = sensors.filter((s) => s.type === "humidity")
   const gasSensors = sensors.filter((s) => s.type === "gas")
 
   // Helper to get last updated time for a group
@@ -113,7 +112,18 @@ export default function SensorStatus() {
                       />
                       {sensor.location || sensor.name}
                     </span>
-                    <span className="font-medium">{parseFloat(sensor.value).toFixed(1)}°C</span>
+                    <span className="font-medium">
+                      {(() => {
+                        let temperatureValue = 0
+                        try {
+                          const sensorValues = JSON.parse(sensor.value)
+                          temperatureValue = sensorValues.temperature || 0
+                        } catch {
+                          temperatureValue = Number(sensor.value) || 0
+                        }
+                        return temperatureValue.toFixed(1)
+                      })()}°C
+                    </span>
                   </div>
                 ))}
               </div>
@@ -129,7 +139,7 @@ export default function SensorStatus() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Smoke Detectors</CardTitle>
+          <CardTitle>Humidity Sensors</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -137,7 +147,7 @@ export default function SensorStatus() {
           ) : (
             <>
               <div className="space-y-2">
-                {smokeSensors.map((sensor) => (
+                {humiditySensors.map((sensor) => (
                   <div key={sensor.id} className="flex justify-between items-center">
                     <span className="flex items-center text-sm text-muted-foreground">
                       <span
@@ -151,19 +161,24 @@ export default function SensorStatus() {
                       />
                       {sensor.location || sensor.name}
                     </span>
-                    <span
-                      className={`font-medium ${
-                        sensor.smoke_detected ? "text-red-500" : "text-muted-foreground"
-                      }`}
-                    >
-                      {sensor.smoke_detected ? "Detected" : "Normal"}
+                    <span className="font-medium">
+                      {(() => {
+                        let humidityValue = 0
+                        try {
+                          const sensorValues = JSON.parse(sensor.value)
+                          humidityValue = sensorValues.humidity || 0
+                        } catch {
+                          humidityValue = Number(sensor.value) || 0
+                        }
+                        return humidityValue.toFixed(1)
+                      })()}%
                     </span>
                   </div>
                 ))}
               </div>
-              {smokeSensors.length > 0 && (
+              {humiditySensors.length > 0 && (
                 <div className="mt-4 text-xs text-muted-foreground">
-                  Last updated at: {formatDateTime(getLastUpdated(smokeSensors)!)}
+                  Last updated at: {formatDateTime(getLastUpdated(humiditySensors)!)}
                 </div>
               )}
             </>
@@ -195,7 +210,18 @@ export default function SensorStatus() {
                       />
                       {sensor.location || sensor.name}
                     </span>
-                    <span className="font-medium">{parseFloat(sensor.value).toFixed(0)} ppm</span>
+                    <span className="font-medium">
+                      {(() => {
+                        let gasValue = 0
+                        try {
+                          const sensorValues = JSON.parse(sensor.value)
+                          gasValue = sensorValues.gas || 0
+                        } catch {
+                          gasValue = Number(sensor.value) || 0
+                        }
+                        return gasValue.toFixed(0)
+                      })()} ppm
+                    </span>
                   </div>
                 ))}
               </div>

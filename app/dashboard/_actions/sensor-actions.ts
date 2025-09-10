@@ -11,7 +11,6 @@ type SensorWithLatestReading = {
   type: string
   location: string | null
   value: string
-  smoke_detected: boolean | null
   timestamp: Date
 }
 
@@ -38,7 +37,6 @@ export async function getLatestSensorReadingsAction(): Promise<
         return {
           ...sensor,
           value: latestReading?.value.toString() ?? "0",
-          smoke_detected: latestReading?.smoke_detected ?? null,
           timestamp: latestReading?.timestamp ?? new Date()
         }
       })
@@ -73,12 +71,25 @@ export async function getTemperatureReadingsAction() {
       .orderBy(desc(sensorReadings.timestamp))
 
     // Format the data for the chart
-    const formattedData = readings.map(reading => ({
-      time: new Date(reading.timestamp).toLocaleTimeString(),
-      value: Number(reading.value),
-      sensorName: reading.sensorName,
-      location: reading.location,
-    }))
+    const formattedData = readings.map(reading => {
+      // Parse the JSON value to extract temperature
+      let temperatureValue = 0
+      try {
+        const sensorValues = JSON.parse(reading.value)
+        temperatureValue = sensorValues.temperature || 0
+      } catch {
+        // Fallback to parsing as number if JSON parsing fails
+        temperatureValue = Number(reading.value) || 0
+      }
+
+      return {
+        time: new Date(reading.timestamp).toLocaleTimeString(),
+        value: temperatureValue,
+        sensorName: reading.sensorName,
+        location: reading.location,
+        timestamp: reading.timestamp, // Keep original timestamp for sorting
+      }
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
 
     return {
       isSuccess: true,
@@ -98,7 +109,6 @@ export async function getSmokeReadingsAction() {
       .select({
         timestamp: sensorReadings.timestamp,
         value: sensorReadings.value,
-        smoke_detected: sensorReadings.smoke_detected,
         sensorId: sensorReadings.sensor_id,
         sensorName: sensors.name,
         location: sensors.location,
@@ -109,13 +119,27 @@ export async function getSmokeReadingsAction() {
       .orderBy(desc(sensorReadings.timestamp))
 
     // Format the data for the chart
-    const formattedData = readings.map(reading => ({
-      time: new Date(reading.timestamp).toLocaleTimeString(),
-      value: reading.smoke_detected ? 1 : 0,
-      smoke_detected: reading.smoke_detected,
-      sensorName: reading.sensorName,
-      location: reading.location,
-    }))
+    const formattedData = readings.map(reading => {
+      // Parse the JSON value to extract smoke detection status
+      // For now, we'll simulate smoke detection based on gas levels
+      let smokeDetected = false
+      try {
+        const sensorValues = JSON.parse(reading.value)
+        // If gas level is above 400 ppm, consider it smoke detected
+        smokeDetected = sensorValues.gas > 400
+      } catch {
+        // Fallback to parsing as number if JSON parsing fails
+        smokeDetected = Number(reading.value) > 400
+      }
+
+      return {
+        time: new Date(reading.timestamp).toLocaleTimeString(),
+        value: smokeDetected ? 1 : 0,
+        smoke_detected: smokeDetected,
+        sensorName: reading.sensorName,
+        location: reading.location,
+      }
+    })
 
     return {
       isSuccess: true,
@@ -145,12 +169,25 @@ export async function getGasReadingsAction() {
       .orderBy(desc(sensorReadings.timestamp))
 
     // Format the data for the chart
-    const formattedData = readings.map(reading => ({
-      time: new Date(reading.timestamp).toLocaleTimeString(),
-      value: Number(reading.value),
-      sensorName: reading.sensorName,
-      location: reading.location,
-    }))
+    const formattedData = readings.map(reading => {
+      // Parse the JSON value to extract gas level
+      let gasValue = 0
+      try {
+        const sensorValues = JSON.parse(reading.value)
+        gasValue = sensorValues.gas || 0
+      } catch {
+        // Fallback to parsing as number if JSON parsing fails
+        gasValue = Number(reading.value) || 0
+      }
+
+      return {
+        time: new Date(reading.timestamp).toLocaleTimeString(),
+        value: gasValue,
+        sensorName: reading.sensorName,
+        location: reading.location,
+        timestamp: reading.timestamp, // Keep original timestamp for sorting
+      }
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
 
     return {
       isSuccess: true,
@@ -160,6 +197,102 @@ export async function getGasReadingsAction() {
     return {
       isSuccess: false,
       message: 'Failed to fetch gas readings',
+    }
+  }
+}
+
+export async function getHumidityReadingsAction() {
+  try {
+    const readings = await db
+      .select({
+        timestamp: sensorReadings.timestamp,
+        value: sensorReadings.value,
+        sensorId: sensorReadings.sensor_id,
+        sensorName: sensors.name,
+        location: sensors.location,
+      })
+      .from(sensorReadings)
+      .innerJoin(sensors, eq(sensorReadings.sensor_id, sensors.id))
+      .where(eq(sensors.type, 'humidity'))
+      .orderBy(desc(sensorReadings.timestamp))
+
+    // Format the data for the chart
+    const formattedData = readings.map(reading => {
+      // Parse the JSON value to extract humidity level
+      let humidityValue = 0
+      try {
+        const sensorValues = JSON.parse(reading.value)
+        humidityValue = sensorValues.humidity || 0
+      } catch {
+        // Fallback to parsing as number if JSON parsing fails
+        humidityValue = Number(reading.value) || 0
+      }
+
+      return {
+        time: new Date(reading.timestamp).toLocaleTimeString(),
+        value: humidityValue,
+        sensorName: reading.sensorName,
+        location: reading.location,
+        timestamp: reading.timestamp, // Keep original timestamp for sorting
+      }
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+
+    return {
+      isSuccess: true,
+      data: formattedData,
+    }
+  } catch {
+    return {
+      isSuccess: false,
+      message: 'Failed to fetch humidity readings',
+    }
+  }
+}
+
+export async function getPressureReadingsAction() {
+  try {
+    const readings = await db
+      .select({
+        timestamp: sensorReadings.timestamp,
+        value: sensorReadings.value,
+        sensorId: sensorReadings.sensor_id,
+        sensorName: sensors.name,
+        location: sensors.location,
+      })
+      .from(sensorReadings)
+      .innerJoin(sensors, eq(sensorReadings.sensor_id, sensors.id))
+      .where(eq(sensors.type, 'pressure'))
+      .orderBy(desc(sensorReadings.timestamp))
+
+    // Format the data for the chart
+    const formattedData = readings.map(reading => {
+      // Parse the JSON value to extract pressure level
+      let pressureValue = 0
+      try {
+        const sensorValues = JSON.parse(reading.value)
+        pressureValue = sensorValues.pressure || 0
+      } catch {
+        // Fallback to parsing as number if JSON parsing fails
+        pressureValue = Number(reading.value) || 0
+      }
+
+      return {
+        time: new Date(reading.timestamp).toLocaleTimeString(),
+        value: pressureValue,
+        sensorName: reading.sensorName,
+        location: reading.location,
+        timestamp: reading.timestamp, // Keep original timestamp for sorting
+      }
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+
+    return {
+      isSuccess: true,
+      data: formattedData,
+    }
+  } catch {
+    return {
+      isSuccess: false,
+      message: 'Failed to fetch pressure readings',
     }
   }
 } 

@@ -33,7 +33,7 @@ export function Navbar() {
       <div className="flex h-16 items-center px-4 container mx-auto">
         <div>
           <Link href="/" className="font-medium text-lg text-foreground">
-            FireSense
+            SentraView
           </Link>
         </div>
 

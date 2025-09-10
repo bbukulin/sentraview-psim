@@ -3,8 +3,9 @@ import { pgTable, bigserial, timestamp, numeric, text, boolean } from 'drizzle-o
 // Enum for sensor types
 export const sensorTypeEnum = {
   TEMPERATURE: 'temperature',
-  SMOKE: 'smoke',
   GAS: 'gas',
+  HUMIDITY: 'humidity',
+  PRESSURE: 'pressure',
 } as const;
 
 // Sensors table - stores sensor metadata
@@ -24,12 +25,18 @@ export const sensorReadings = pgTable('sensor_readings', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),
   sensor_id: bigserial('sensor_id', { mode: 'number' }).notNull().references(() => sensors.id),
   timestamp: timestamp('timestamp').notNull().defaultNow(),
-  value: numeric('value').notNull(), // Using numeric for precise readings
-  // Optional boolean flag for smoke detection
-  smoke_detected: boolean('smoke_detected'),
+  value: text('value').notNull(), // JSON string containing multiple sensor readings
   // Optional metadata as JSON if needed
   metadata: text('metadata'), // Could store additional readings or context
 });
+
+// Interface for sensor values JSON structure
+export interface SensorValues {
+  gas: number;
+  temperature: number;
+  humidity: number;
+  pressure: number;
+}
 
 // Types for TypeScript
 export type Sensor = typeof sensors.$inferSelect;

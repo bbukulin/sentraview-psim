@@ -36,26 +36,49 @@ async function seedSensors() {
       active: true
     },
 
-    // Smoke Sensors
+    // Humidity Sensors
     {
-      name: "Server Room Smoke Detector 1",
-      type: sensorTypeEnum.SMOKE,
+      name: "Server Room Humidity Monitor 1",
+      type: sensorTypeEnum.HUMIDITY,
       location: "Server Room A",
-      description: "Primary smoke detection in server room",
+      description: "Primary humidity monitoring in server room",
       active: true
     },
     {
-      name: "Office Smoke Detector",
-      type: sensorTypeEnum.SMOKE,
+      name: "Office Humidity Monitor",
+      type: sensorTypeEnum.HUMIDITY,
       location: "Main Office",
-      description: "Smoke detection for office area",
+      description: "Humidity monitoring in office area",
       active: true
     },
     {
-      name: "Storage Room Smoke Detector",
-      type: sensorTypeEnum.SMOKE,
+      name: "Storage Room Humidity Monitor",
+      type: sensorTypeEnum.HUMIDITY,
       location: "Storage Room",
-      description: "Smoke detection for storage area",
+      description: "Humidity monitoring in storage area",
+      active: true
+    },
+
+    // Pressure Sensors
+    {
+      name: "Server Room Pressure Monitor 1",
+      type: sensorTypeEnum.PRESSURE,
+      location: "Server Room A",
+      description: "Primary atmospheric pressure monitoring in server room",
+      active: true
+    },
+    {
+      name: "Office Pressure Monitor",
+      type: sensorTypeEnum.PRESSURE,
+      location: "Main Office",
+      description: "Atmospheric pressure monitoring in office area",
+      active: true
+    },
+    {
+      name: "Storage Room Pressure Monitor",
+      type: sensorTypeEnum.PRESSURE,
+      location: "Storage Room",
+      description: "Atmospheric pressure monitoring in storage area",
       active: true
     },
 
