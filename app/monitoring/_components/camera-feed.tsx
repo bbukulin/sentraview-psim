@@ -14,9 +14,10 @@ interface CameraFeedProps {
   streamUrl: string
   isActive?: boolean
   staticImageUrl?: string
+  rtspWsUrl?: string
 }
 
-export function CameraFeed({ name, location, streamUrl, isActive = true, staticImageUrl }: CameraFeedProps) {
+export function CameraFeed({ name, location, streamUrl, isActive = true, staticImageUrl, rtspWsUrl }: CameraFeedProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
@@ -25,11 +26,20 @@ export function CameraFeed({ name, location, streamUrl, isActive = true, staticI
   const videoRef = useRef<HTMLVideoElement>(null)
   const hlsRef = useRef<Hls | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const jsmpegPlayerRef = useRef<any>(null)
 
+  // Ensure image mode clears loading/error
   useEffect(() => {
     if (useImage) {
       setIsLoading(false)
       setError(null)
+    }
+  }, [useImage, staticImageUrl])
+
+  // HLS setup when not using RTSP canvas/image
+  useEffect(() => {
+    if (useImage || rtspWsUrl) {
       return
     }
     setIsLoading(true)
@@ -103,7 +113,76 @@ export function CameraFeed({ name, location, streamUrl, isActive = true, staticI
         hlsRef.current = null
       }
     }
-  }, [streamUrl, retryCount, useImage])
+  }, [streamUrl, retryCount, useImage, rtspWsUrl])
+
+  // RTSP via JSMpeg setup when rtspWsUrl is provided
+  useEffect(() => {
+    let isMounted = true
+    if (!rtspWsUrl || useImage) {
+      return
+    }
+
+    async function setupJSMpeg() {
+      try {
+        setIsLoading(true)
+        setError(null)
+        // Dynamically import to ensure client-only
+        const mod: any = await import("jsmpeg")
+        const JSMpegCtor: any = mod?.default ?? mod
+        const canvas = canvasRef.current
+        if (!canvas || !JSMpegCtor) {
+          throw new Error("RTSP player not initialized")
+        }
+
+        // Clean up existing player if any
+        if (jsmpegPlayerRef.current) {
+          try { jsmpegPlayerRef.current.destroy && jsmpegPlayerRef.current.destroy() } catch {}
+          jsmpegPlayerRef.current = null
+        }
+
+        const player = new JSMpegCtor.Player(rtspWsUrl, {
+          canvas,
+          autoplay: true,
+          audio: false,
+          videoBufferSize: 1024 * 1024,
+          preserveDrawingBuffer: false,
+          onVideoDecode: () => {
+            if (!isMounted) return
+            setIsLoading(false)
+          },
+        })
+        jsmpegPlayerRef.current = player
+
+        // Basic error handling: jsmpeg doesn't throw typical events; add a timeout
+        const timeoutId = setTimeout(() => {
+          if (isMounted && isLoading) {
+            setIsLoading(false)
+            setError("Failed to load camera feed (RTSP/JSMpeg)")
+          }
+        }, 10000)
+
+        // Clear timeout when first frame rendered
+        const clearIfReady = () => {
+          clearTimeout(timeoutId)
+        }
+        ;(player as any).onPlay = clearIfReady
+      } catch (e) {
+        if (!isMounted) return
+        setIsLoading(false)
+        setError("Failed to initialize RTSP player")
+      }
+    }
+
+    setupJSMpeg()
+
+    return () => {
+      isMounted = false
+      if (jsmpegPlayerRef.current) {
+        try { jsmpegPlayerRef.current.destroy && jsmpegPlayerRef.current.destroy() } catch {}
+        jsmpegPlayerRef.current = null
+      }
+    }
+  }, [rtspWsUrl, retryCount, useImage])
 
   const handleRetry = () => {
     setError(null)
@@ -140,6 +219,8 @@ export function CameraFeed({ name, location, streamUrl, isActive = true, staticI
     }
   }, [])
 
+  const isRtspMode = !!rtspWsUrl && !useImage
+
   return (
     <Card 
       ref={containerRef}
@@ -175,11 +256,17 @@ export function CameraFeed({ name, location, streamUrl, isActive = true, staticI
           src={staticImageUrl}
           alt={name}
           className="w-full h-full object-cover"
+          onLoad={() => setIsLoading(false)}
           onError={() => {
-            // If image fails to load, fall back to video/HLS
+            // If image fails to load, fall back to video/HLS/RTSP
             setUseImage(false)
             setRetryCount((prev) => prev + 1)
           }}
+        />
+      ) : isRtspMode ? (
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full object-cover"
         />
       ) : (
         <video
