@@ -15,6 +15,13 @@ export default function MonitoringClientPage({ cameras }: MonitoringClientPagePr
   const [viewMode, setViewMode] = useState<"grid" | "spotlight">("grid")
   const [spotlightCameraId, setSpotlightCameraId] = useState<string>(cameras[0]?.id || "")
 
+  // Map cameras to static images by their order: stream_1.png, stream_2.png, ...
+  const imageMap: Record<string, string> = cameras.reduce((acc, camera, index) => {
+    const streamIndex = index + 1
+    acc[camera.id] = `/camera-feeds/stream_${streamIndex}.png`
+    return acc
+  }, {} as Record<string, string>)
+
   const handleChangeSpotlight = (id: string) => {
     setSpotlightCameraId(id)
   }
@@ -45,12 +52,13 @@ export default function MonitoringClientPage({ cameras }: MonitoringClientPagePr
       </div>
 
       {viewMode === "grid" ? (
-        <CameraGrid cameras={cameras} />
+        <CameraGrid cameras={cameras} imageMap={imageMap} />
       ) : (
         <SpotlightLayout
           cameras={cameras}
           spotlightCameraId={spotlightCameraId}
           onChangeSpotlight={handleChangeSpotlight}
+          imageMap={imageMap}
         />
       )}
     </>

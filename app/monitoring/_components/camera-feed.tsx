@@ -13,18 +13,25 @@ interface CameraFeedProps {
   location?: string | null
   streamUrl: string
   isActive?: boolean
+  staticImageUrl?: string
 }
 
-export function CameraFeed({ name, location, streamUrl, isActive = true }: CameraFeedProps) {
+export function CameraFeed({ name, location, streamUrl, isActive = true, staticImageUrl }: CameraFeedProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [useImage, setUseImage] = useState<boolean>(!!staticImageUrl)
   const videoRef = useRef<HTMLVideoElement>(null)
   const hlsRef = useRef<Hls | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (useImage) {
+      setIsLoading(false)
+      setError(null)
+      return
+    }
     setIsLoading(true)
     setError(null)
     const video = videoRef.current
@@ -96,7 +103,7 @@ export function CameraFeed({ name, location, streamUrl, isActive = true }: Camer
         hlsRef.current = null
       }
     }
-  }, [streamUrl, retryCount])
+  }, [streamUrl, retryCount, useImage])
 
   const handleRetry = () => {
     setError(null)
@@ -162,14 +169,28 @@ export function CameraFeed({ name, location, streamUrl, isActive = true }: Camer
           </Button>
         </div>
       )}
-      <video
-        ref={videoRef}
-        className="w-full h-full object-cover"
-        autoPlay
-        muted
-        playsInline
-        controls={false}
-      />
+      {useImage && staticImageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={staticImageUrl}
+          alt={name}
+          className="w-full h-full object-cover"
+          onError={() => {
+            // If image fails to load, fall back to video/HLS
+            setUseImage(false)
+            setRetryCount((prev) => prev + 1)
+          }}
+        />
+      ) : (
+        <video
+          ref={videoRef}
+          className="w-full h-full object-cover"
+          autoPlay
+          muted
+          playsInline
+          controls={false}
+        />
+      )}
       {isFullscreen && (
         <div className="absolute top-4 left-4 flex flex-col items-center gap-1 bg-black/50 rounded-lg p-2">
           <Button

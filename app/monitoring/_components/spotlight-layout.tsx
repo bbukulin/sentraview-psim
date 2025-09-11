@@ -8,9 +8,10 @@ interface SpotlightLayoutProps {
   cameras: Camera[]
   spotlightCameraId: string
   onChangeSpotlight: (id: string) => void
+  imageMap?: Record<string, string>
 }
 
-export function SpotlightLayout({ cameras, spotlightCameraId, onChangeSpotlight }: SpotlightLayoutProps) {
+export function SpotlightLayout({ cameras, spotlightCameraId, onChangeSpotlight, imageMap }: SpotlightLayoutProps) {
   const spotlightCamera = cameras.find((c) => c.id === spotlightCameraId) || cameras[0]
   const restCameras = cameras.filter((c) => c.id !== spotlightCamera.id)
 
@@ -32,6 +33,7 @@ export function SpotlightLayout({ cameras, spotlightCameraId, onChangeSpotlight 
             location={spotlightCamera.location}
             streamUrl={spotlightCamera.streamUrl}
             isActive={spotlightCamera.active}
+            staticImageUrl={imageMap?.[spotlightCamera.id]}
           />
         </motion.div>
       </AnimatePresence>
@@ -52,6 +54,7 @@ export function SpotlightLayout({ cameras, spotlightCameraId, onChangeSpotlight 
                 location={camera.location}
                 streamUrl={camera.streamUrl}
                 isActive={camera.active}
+                staticImageUrl={imageMap?.[camera.id]}
               />
             </motion.div>
           ))}
